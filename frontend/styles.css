@@ -1,0 +1,347 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+:root {
+    /* TradingView Dark Theme Colors */
+    --tv-bg: #131722;
+    --tv-card-bg: #1e222d;
+    --tv-border: #2a2e39;
+    --tv-input-bg: #2a2e39;
+    --tv-text-primary: #d1d4dc;
+    --tv-text-secondary: #787b86;
+    --tv-accent: #2962ff;
+    --tv-up: #089981;
+    /* Green */
+    --tv-down: #f23645;
+    /* Red */
+    --tv-hover: #2a2e39;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background-color: var(--tv-bg);
+    color: var(--tv-text-primary);
+    min-height: 100vh;
+    overflow-x: hidden;
+}
+
+/* Container */
+.container {
+    max-width: 1600px;
+    margin: 0 auto;
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+}
+
+/* Header */
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--tv-border);
+    margin-bottom: 1.5rem;
+}
+
+.logo-container {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+}
+
+.logo-icon {
+    font-weight: 700;
+    font-size: 1.5rem;
+    color: var(--tv-text-primary);
+    background: var(--tv-accent);
+    color: #fff;
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 4px;
+}
+
+h1 {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: var(--tv-text-primary);
+    letter-spacing: 0;
+}
+
+.nav-links {
+    display: flex;
+    gap: 1.5rem;
+}
+
+.nav-link {
+    color: var(--tv-text-secondary);
+    text-decoration: none;
+    font-size: 0.95rem;
+    font-weight: 500;
+    transition: color 0.2s;
+}
+
+.nav-link:hover,
+.nav-link.active {
+    color: var(--tv-text-primary);
+}
+
+/* Main Layout */
+.dashboard-grid {
+    display: grid;
+    grid-template-columns: 320px 1fr 340px;
+    gap: 1rem;
+    flex: 1;
+    min-height: 0;
+    /* Important for scroll */
+}
+
+/* Card Styles */
+.card {
+    background: var(--tv-card-bg);
+    border: 1px solid var(--tv-border);
+    border-radius: 6px;
+    /* Slightly squarer */
+    padding: 1.25rem;
+    display: flex;
+    flex-direction: column;
+}
+
+.card-header {
+    margin-bottom: 1rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.card-title {
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    color: var(--tv-text-secondary);
+    letter-spacing: 0.5px;
+}
+
+/* Stock Control / Hero */
+.stock-control-panel {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1rem;
+    background: var(--tv-card-bg);
+    padding: 0.8rem 1rem;
+    /* slightly tighter padding */
+    border-radius: 6px;
+    border: 1px solid var(--tv-border);
+}
+
+.time-selector {
+    display: flex;
+    gap: 2px;
+    background: #131722;
+    padding: 3px;
+    border-radius: 4px;
+    border: 1px solid var(--tv-border);
+}
+
+.time-btn {
+    background: transparent;
+    border: none;
+    color: var(--tv-text-secondary);
+    padding: 4px 10px;
+    border-radius: 3px;
+    cursor: pointer;
+    font-size: 0.8rem;
+    font-weight: 600;
+    transition: all 0.2s;
+    font-family: inherit;
+}
+
+.time-btn:hover {
+    color: var(--tv-text-primary);
+    background: rgba(255, 255, 255, 0.05);
+}
+
+.time-btn.active {
+    background: var(--tv-input-bg);
+    color: var(--tv-text-primary);
+}
+
+.stock-selector {
+    background: var(--tv-input-bg);
+    border: 1px solid var(--tv-border);
+    color: var(--tv-text-primary);
+    padding: 0.5rem 1rem;
+    border-radius: 4px;
+    font-family: inherit;
+    font-size: 1rem;
+    outline: none;
+    cursor: pointer;
+}
+
+.btn-launch {
+    background: var(--tv-accent);
+    color: #fff;
+    border: none;
+    padding: 0.5rem 1.5rem;
+    border-radius: 4px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.2s;
+    font-size: 0.95rem;
+}
+
+.btn-launch:hover {
+    background: #1e53e5;
+}
+
+.price-display-lg {
+    display: flex;
+    align-items: baseline;
+    gap: 0.8rem;
+    margin-left: auto;
+}
+
+.current-price {
+    font-size: 2rem;
+    font-weight: 600;
+}
+
+.prediction-badge {
+    padding: 0.25rem 0.6rem;
+    border-radius: 4px;
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+.badge-up {
+    background: rgba(8, 153, 129, 0.15);
+    color: var(--tv-up);
+}
+
+.badge-down {
+    background: rgba(242, 54, 69, 0.15);
+    color: var(--tv-down);
+}
+
+/* Chart */
+.chart-container-wrapper {
+    position: relative;
+    height: 100%;
+    width: 100%;
+    min-height: 400px;
+}
+
+/* Ticker Strip */
+.ticker-wrap {
+    background: var(--tv-card-bg);
+    border-top: 1px solid var(--tv-border);
+    padding: 0.6rem 0;
+    overflow: hidden;
+    white-space: nowrap;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    font-size: 0.85rem;
+    z-index: 100;
+}
+
+.ticker {
+    display: inline-block;
+    animation: ticker-scroll 40s linear infinite;
+    padding-left: 100%;
+}
+
+.ticker-item {
+    display: inline-block;
+    padding: 0 1.5rem;
+    color: var(--tv-text-secondary);
+}
+
+.ticker-value {
+    margin-left: 0.4rem;
+    font-weight: 500;
+}
+
+.text-up {
+    color: var(--tv-up);
+}
+
+.text-down {
+    color: var(--tv-down);
+}
+
+@keyframes ticker-scroll {
+    0% {
+        transform: translate3d(0, 0, 0);
+    }
+
+    100% {
+        transform: translate3d(-100%, 0, 0);
+    }
+}
+
+/* Volatility / Gauge */
+.volatility-meter {
+    text-align: center;
+    padding: 1rem 0;
+}
+
+.meter-bar {
+    height: 6px;
+    background: #2a2e39;
+    border-radius: 3px;
+    margin: 1rem 0;
+    overflow: hidden;
+    position: relative;
+}
+
+.meter-fill {
+    height: 100%;
+    background: var(--tv-text-secondary);
+    width: 50%;
+    transition: width 0.5s, background-color 0.5s;
+}
+
+/* Watchlist */
+.watchlist-item {
+    padding: 0.8rem 0;
+    border-bottom: 1px solid var(--tv-border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.watchlist-item:last-child {
+    border-bottom: none;
+}
+
+.watchlist-item:hover {
+    background: rgba(255, 255, 255, 0.02);
+}
+
+.symbol-name {
+    font-weight: 600;
+    color: var(--tv-text-primary);
+}
+
+/* Technicals Panel */
+.tech-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 0.5rem 0;
+    font-size: 0.9rem;
+}
