@@ -4,192 +4,55 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>StockView | Pro Analytics</title>
+    <title>Stock Prediction - AI Analytics</title>
     <link rel="stylesheet" href="styles.css">
     <!-- Chart.js for graphs -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/luxon@3.4.4/build/global/luxon.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-luxon@1.3.1/dist/chartjs-adapter-luxon.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-chart-financial@0.1.1/dist/chartjs-chart-financial.min.js"></script>
     <link rel="icon" type="image/png"
         href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==">
 </head>
 
 <body>
 
-    <!-- Ticker Feed -->
-    <div class="ticker-wrap">
-        <div class="ticker" id="ticker-feed">
-            <!-- Injected via JS -->
-            <div class="ticker-item">LOADING DATA...</div>
-        </div>
-    </div>
-
-    <div class="container">
-        <!-- Header -->
-        <header class="header">
-            <div class="logo-container">
-                <div class="logo-icon">S</div>
-                <h1>StockView Pro</h1>
+    <div class="minimal-container">
+        <!-- Single Frame -->
+        <div class="graph-frame">
+            <div class="frame-header">
+                <h1 id="chart-title">Stock Price Prediction</h1>
+                <div class="controls">
+                    <select id="stock-selector" class="minimal-select">
+                        <option value="AAPL">AAPL</option>
+                        <option value="MSFT">MSFT</option>
+                        <option value="GOOGL">GOOGL</option>
+                        <option value="AMZN">AMZN</option>
+                        <option value="TSLA">TSLA</option>
+                    </select>
+                    <button id="analyze-btn" class="analyze-btn">Run Analysis</button>
+                </div>
             </div>
-            <nav class="nav-links">
-                <a href="#" class="nav-link active">Chart</a>
-                <a href="#" class="nav-link">Markets</a>
-                <a href="#" class="nav-link">Screeners</a>
-                <a href="#" class="nav-link">News</a>
-            </nav>
-        </header>
-
-        <!-- Main Dashboard -->
-        <div class="dashboard-grid">
-
-            <!-- LEFT PANEL: Symbol Info & Sentiment -->
-            <aside>
-                <div class="card">
-                    <div class="card-header">
-                        <span class="card-title">Symbol Info</span>
-                    </div>
-
-                    <div style="margin-bottom: 2rem;">
-                        <div style="font-size: 2rem; font-weight: 700; color: #fff;" id="display-ticker">AAPL</div>
-                        <div style="font-size: 0.9rem; color: var(--tv-text-secondary);">Apple Inc.</div>
-                    </div>
-
-                    <div class="card-header">
-                        <span class="card-title">Volatility Index</span>
-                    </div>
-                    <div class="volatility-meter">
-                        <div
-                            style="display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--tv-text-secondary); margin-bottom: 5px;">
-                            <span>Low</span>
-                            <span>High</span>
-                        </div>
-                        <div class="meter-bar">
-                            <div class="meter-fill" id="volatility-bar"></div>
-                        </div>
-                        <div style="text-align: right; font-size: 0.9rem; font-weight: 600;" id="volatility-text">
-                            MODERATE</div>
-                    </div>
+            
+            <!-- Single Graph -->
+            <div class="graph-container">
+                <canvas id="mainChart"></canvas>
+            </div>
+            
+            <div class="graph-footer">
+                <div class="footer-info">
+                    <span class="price-label">Current: <strong id="last-price">$---.--</strong></span>
+                    <span class="confidence-label">Confidence: <strong id="model-confidence">---%</strong></span>
+                    <span class="data-label">Data Points: <strong id="data-points">---</strong></span>
                 </div>
-
-                <div class="card" style="margin-top: 1rem; flex: 1;">
-                    <div class="card-header">
-                        <span class="card-title">Technical Rating</span>
-                    </div>
-
-                    <div style="text-align: center; margin: 1rem 0;">
-                        <span id="prediction-badge" class="prediction-badge badge-up">STRONG BUY</span>
-                    </div>
-
-                    <div class="tech-row">
-                        <span style="color: var(--tv-text-secondary);">RSI (14)</span>
-                        <span style="font-weight: 600;">58.42</span>
-                    </div>
-                    <div class="tech-row">
-                        <span style="color: var(--tv-text-secondary);">MACD</span>
-                        <span style="font-weight: 600; color: var(--tv-up);">0.45</span>
-                    </div>
-                    <div class="tech-row">
-                        <span style="color: var(--tv-text-secondary);">Bollinger Bands</span>
-                        <span style="font-weight: 600;">Upper</span>
-                    </div>
+                <div class="time-frame">
+                    <button class="time-btn" data-period="1d">1D</button>
+                    <button class="time-btn active" data-period="1mo">1M</button>
+                    <button class="time-btn" data-period="3mo">3M</button>
+                    <button class="time-btn" data-period="1y">1Y</button>
+                    <button class="time-btn" data-period="5y">5Y</button>
                 </div>
-            </aside>
-
-            <!-- CENTER PANEL: Chart -->
-            <main>
-                <div class="stock-control-panel">
-                    <div style="display: flex; gap: 10px; align-items: center;">
-                        <select id="stock-selector" class="stock-selector">
-                            <option value="AAPL">AAPL</option>
-                            <option value="MSFT">MSFT</option>
-                            <option value="GOOGL">GOOGL</option>
-                            <option value="AMZN">AMZN</option>
-                            <option value="TSLA">TSLA</option>
-                            <option value="NVDA">NVDA</option>
-                            <option value="NFLX">NFLX</option>
-                        </select>
-                        <button id="predict-btn" class="btn-launch">Run Analysis</button>
-                    </div>
-
-                    <div class="time-selector">
-                        <button class="time-btn" data-period="1d">1D</button>
-                        <button class="time-btn" data-period="5d">1W</button>
-                        <button class="time-btn active" data-period="1mo">1M</button>
-                        <button class="time-btn" data-period="3mo">3M</button>
-                        <button class="time-btn" data-period="1y">1Y</button>
-                        <button class="time-btn" data-period="5y">5Y</button>
-                        <button class="time-btn" data-period="max">ALL</button>
-                    </div>
-
-                    <div class="price-display-lg">
-                        <span class="current-price" id="last-price">---.--</span>
-                        <span style="font-size: 1rem; color: var(--tv-up);">USD</span>
-                    </div>
-                </div>
-
-                <div class="card" style="height: calc(100% - 80px);">
-                    <div class="chart-container-wrapper">
-                        <canvas id="stockChart"></canvas>
-                    </div>
-                </div>
-            </main>
-
-            <!-- RIGHT PANEL: Forecast & Watchlist -->
-            <aside>
-                <div class="card">
-                    <div class="card-header">
-                        <span class="card-title">AI Forecast</span>
-                    </div>
-
-                    <div
-                        style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
-                        <span style="color: var(--tv-text-secondary);">Direction</span>
-                        <span id="forecast-direction" style="font-weight: 700; color: var(--tv-up);">UP</span>
-                    </div>
-
-                    <div
-                        style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
-                        <span style="color: var(--tv-text-secondary);">Confidence</span>
-                        <span id="forecast-confidence" style="font-weight: 700;">87%</span>
-                    </div>
-
-                    <div style="display: flex; justify-content: space-between; align-items: center;">
-                        <span style="color: var(--tv-text-secondary);">Target (1D)</span>
-                        <span id="forecast-price" style="font-weight: 700;">$182.40</span>
-                    </div>
-                </div>
-
-                <div class="card" style="margin-top: 1rem; flex: 1; overflow: hidden;">
-                    <div class="card-header">
-                        <span class="card-title">Watchlist</span>
-                    </div>
-                    <div id="watchlist-container" style="overflow-y: auto;">
-                        <div class="watchlist-item">
-                            <span class="symbol-name">SPY</span>
-                            <span class="text-up">+0.42%</span>
-                        </div>
-                        <div class="watchlist-item">
-                            <span class="symbol-name">QQQ</span>
-                            <span class="text-up">+0.85%</span>
-                        </div>
-                        <div class="watchlist-item">
-                            <span class="symbol-name">DIA</span>
-                            <span class="text-down">-0.12%</span>
-                        </div>
-                        <div class="watchlist-item">
-                            <span class="symbol-name">IWM</span>
-                            <span class="text-down">-0.45%</span>
-                        </div>
-                        <div class="watchlist-item">
-                            <span class="symbol-name">VIX</span>
-                            <span class="text-down">-2.30%</span>
-                        </div>
-                        <div class="watchlist-item">
-                            <span class="symbol-name">BTCUSD</span>
-                            <span class="text-up">+1.25%</span>
-                        </div>
-                    </div>
-                </div>
-            </aside>
-
+            </div>
         </div>
     </div>
 

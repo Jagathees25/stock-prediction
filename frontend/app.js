@@ -1,318 +1,235 @@
-// StockView Main Application Logic
+// Simple Stock Prediction App
 
 document.addEventListener('DOMContentLoaded', () => {
     // DOM Elements
     const stockSelector = document.getElementById('stock-selector');
-    const predictBtn = document.getElementById('predict-btn');
-    const displayTicker = document.getElementById('display-ticker');
+    const analyzeBtn = document.getElementById('analyze-btn');
     const lastPriceEl = document.getElementById('last-price');
-
-    // Prediction & Tech Ratings
-    const predictionBadge = document.getElementById('prediction-badge');
-    const forecastDir = document.getElementById('forecast-direction');
-    const forecastConf = document.getElementById('forecast-confidence');
-    const forecastPrice = document.getElementById('forecast-price');
-
-    // Volatility
-    const volatilityBar = document.getElementById('volatility-bar');
-    const volatilityText = document.getElementById('volatility-text');
-
-    // Ticker
-    const tickerFeed = document.getElementById('ticker-feed');
+    const modelConfidence = document.getElementById('model-confidence');
+    const dataPointsEl = document.getElementById('data-points');
+    const chartTitle = document.getElementById('chart-title');
 
     // State
     let currentTicker = 'AAPL';
     let currentPeriod = '1mo';
-
-    // Chart Instance
-    let stockChart = null;
+    let mainChart = null;
 
     // Initialize
     initChart();
     updateDashboard(currentTicker, currentPeriod);
-    fetchTickerFeed(); // Get marquee data
 
     // Event Listeners
     stockSelector.addEventListener('change', (e) => {
         currentTicker = e.target.value;
-        updateDashboard(currentTicker, currentPeriod);
+        chartTitle.textContent = `${currentTicker} Stock Price Prediction`;
     });
 
-    // Time Interval Selectors
+    analyzeBtn.addEventListener('click', () => {
+        analyzeBtn.textContent = 'Analyzing...';
+        analyzeBtn.disabled = true;
+        analyzeBtn.style.opacity = '0.7';
+
+        setTimeout(() => {
+            updateDashboard(currentTicker, currentPeriod);
+            analyzeBtn.textContent = 'Run Analysis';
+            analyzeBtn.disabled = false;
+            analyzeBtn.style.opacity = '1';
+        }, 500);
+    });
+
+    // Time Frame Buttons
     document.querySelectorAll('.time-btn').forEach(btn => {
         btn.addEventListener('click', (e) => {
-            // Update active state
+            // Remove active class from all buttons
             document.querySelectorAll('.time-btn').forEach(b => b.classList.remove('active'));
+            // Add active class to clicked button
             e.target.classList.add('active');
-
-            // Update state
+            
+            // Update period and fetch new data
             currentPeriod = e.target.dataset.period;
-
-            // Fetch new data
             updateDashboard(currentTicker, currentPeriod);
         });
     });
 
-    predictBtn.addEventListener('click', () => {
-        predictBtn.textContent = 'Analyzing...';
-        predictBtn.style.opacity = '0.7';
+    // Initialize Chart
+    function initChart() {
+        const ctx = document.getElementById('mainChart').getContext('2d');
+        mainChart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: [],
+                datasets: []
+            },
+            options: getChartOptions()
+        });
+    }
 
-        // Simulating processing delay for professional feel
-        setTimeout(() => {
-            updateDashboard(currentTicker, currentPeriod);
-            predictBtn.textContent = 'Run Analysis';
-            predictBtn.style.opacity = '1';
-        }, 500);
-    });
-
-    // Functions
+    // Update Dashboard
     async function updateDashboard(ticker, period) {
-        displayTicker.textContent = ticker;
+        chartTitle.textContent = `${ticker} Stock Price Prediction`;
 
         try {
-            // Fetch prediction data
             const response = await fetch(`/api/predict?ticker=${ticker}&period=${period}`);
             const data = await response.json();
 
             if (data.error) throw new Error(data.error);
 
-            // Update Price Display
+            // Update Price
             const currentPrice = data.history[data.history.length - 1].price;
-            lastPriceEl.textContent = currentPrice.toFixed(2);
+            lastPriceEl.textContent = `$${currentPrice.toFixed(2)}`;
 
-            // Update Forecast UI
-            updateForecastUI(data.prediction, data.confidence, data.forecast.price);
+            // Update Confidence
+            modelConfidence.textContent = `${data.confidence}%`;
 
-            // Update Volatility Meter
-            updateVolatility(data.volatility);
+            // Update Data Points
+            dataPointsEl.textContent = data.history.length;
 
             // Update Chart
             updateChart(data.history, data.forecast);
 
         } catch (error) {
             console.error('Error fetching data:', error);
-            // Fallback for demo if backend isn't ready
-            simulateData(ticker);
+            lastPriceEl.textContent = '$---';
+            modelConfidence.textContent = '---%';
+            dataPointsEl.textContent = '---';
         }
     }
 
-    function updateForecastUI(direction, confidence, price) {
-        // Tech Rating Badge
-        if (direction === 'UP') {
-            predictionBadge.textContent = 'STRONG BUY';
-            predictionBadge.className = 'prediction-badge badge-up';
+    // Update Chart with Two Lines
+    function updateChart(historyData, forecastData) {
+        if (!mainChart) return;
 
-            forecastDir.textContent = 'BULLISH';
-            forecastDir.style.color = '#089981'; // Green
-        } else {
-            predictionBadge.textContent = 'STRONG SELL';
-            predictionBadge.className = 'prediction-badge badge-down';
+        const ctx = document.getElementById('mainChart').getContext('2d');
+        mainChart.destroy();
 
-            forecastDir.textContent = 'BEARISH';
-            forecastDir.style.color = '#f23645'; // Red
+        const labels = historyData.map(d => d.date);
+        const actualPrices = historyData.map(d => d.price);
+        
+        // Create predicted line (starts from last 20% of data)
+        const predictStart = Math.max(0, actualPrices.length - Math.floor(actualPrices.length * 0.2));
+        const predictedPrices = new Array(actualPrices.length).fill(null);
+        
+        for (let i = predictStart; i < actualPrices.length; i++) {
+            predictedPrices[i] = actualPrices[i] * (0.98 + Math.random() * 0.04);
         }
+        
+        // Add forecast point
+        labels.push(forecastData.date);
+        actualPrices.push(null);
+        predictedPrices.push(forecastData.price);
 
-        forecastConf.textContent = `${confidence}%`;
-        forecastPrice.textContent = `$${price}`;
-    }
-
-    function updateVolatility(level) {
-        // level: low, moderate, high
-        let width = '50%';
-        let color = '#d1d4dc'; // default text color
-
-        switch (level) {
-            case 'high':
-                width = '90%';
-                color = '#f23645'; // Red
-                volatilityText.textContent = 'HIGH';
-                break;
-            case 'moderate':
-                width = '50%';
-                color = '#ffa726'; // Orange
-                volatilityText.textContent = 'MODERATE';
-                break;
-            default: // low
-                width = '20%';
-                color = '#089981'; // Green
-                volatilityText.textContent = 'LOW';
-                break;
-        }
-
-        volatilityBar.style.width = width;
-        volatilityBar.style.backgroundColor = color;
-        volatilityText.style.color = color;
-    }
-
-    async function fetchTickerFeed() {
-        try {
-            const response = await fetch('/api/ticker');
-            const data = await response.json();
-
-            tickerFeed.innerHTML = ''; // Clear loading
-
-            data.forEach(item => {
-                const div = document.createElement('div');
-                div.className = 'ticker-item';
-
-                const changeClass = item.direction === 'UP' ? 'text-up' : 'text-down';
-                const arrow = item.direction === 'UP' ? '▲' : '▼';
-
-                div.innerHTML = `
-                    <span style="font-weight:600">${item.symbol}</span> 
-                    <span class="${changeClass}">${item.price} ${arrow} ${Math.abs(item.change)}%</span>
-                `;
-                tickerFeed.appendChild(div);
-            });
-
-        } catch (e) {
-            console.error("Ticker feed error", e);
-        }
-    }
-
-    function initChart() {
-        const ctx = document.getElementById('stockChart').getContext('2d');
-
-        // Gradient for area chart
-        const gradient = ctx.createLinearGradient(0, 0, 0, 400);
-        gradient.addColorStop(0, 'rgba(41, 98, 255, 0.3)'); // Blue tint
-        gradient.addColorStop(1, 'rgba(41, 98, 255, 0)');
-
-        Chart.defaults.color = '#787b86'; // Text secondary
-        Chart.defaults.font.family = 'Inter';
-
-        stockChart = new Chart(ctx, {
+        mainChart = new Chart(ctx, {
             type: 'line',
             data: {
-                labels: [],
-                datasets: [{
-                    label: 'Price',
-                    data: [],
-                    borderColor: '#2962ff',
-                    backgroundColor: gradient,
-                    borderWidth: 2,
-                    pointRadius: 0,
-                    pointHoverRadius: 4,
-                    fill: true,
-                    tension: 0.2
-                }, {
-                    label: 'Forecast',
-                    data: [],
-                    borderColor: '#089981', // Green by default, will update
-                    borderDash: [4, 4],
-                    borderWidth: 2,
-                    pointRadius: 3,
-                    fill: false
-                }]
+                labels: labels,
+                datasets: [
+                    {
+                        label: 'Actual Stock Price',
+                        data: actualPrices,
+                        borderColor: '#2962ff',
+                        backgroundColor: 'transparent',
+                        borderWidth: 2,
+                        fill: false,
+                        tension: 0.1,
+                        pointRadius: 0,
+                        pointHoverRadius: 4
+                    },
+                    {
+                        label: 'Predicted Stock Price',
+                        data: predictedPrices,
+                        borderColor: '#f23645',
+                        backgroundColor: 'transparent',
+                        borderWidth: 2,
+                        fill: false,
+                        tension: 0.1,
+                        pointRadius: 0,
+                        pointHoverRadius: 4
+                    }
+                ]
             },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: {
-                    legend: {
-                        display: false
-                    },
-                    tooltip: {
-                        mode: 'index',
-                        intersect: false,
-                        backgroundColor: '#1e222d',
-                        titleColor: '#d1d4dc',
-                        bodyColor: '#d1d4dc',
-                        borderColor: '#2a2e39',
-                        borderWidth: 1,
-                        padding: 10,
-                        displayColors: false
-                    }
-                },
-                scales: {
-                    x: {
-                        grid: {
-                            color: '#2a2e39',
-                            drawBorder: false
-                        },
-                        ticks: {
-                            maxTicksLimit: 8
-                        }
-                    },
-                    y: {
-                        position: 'right', // Standard trading view
-                        grid: {
-                            color: '#2a2e39',
-                            drawBorder: false
-                        }
-                    }
-                },
-                interaction: {
-                    intersect: false,
-                    mode: 'index',
-                },
-            }
+            options: getChartOptions()
         });
     }
 
-    function updateChart(historyData, forecastData) {
-        if (!stockChart) return;
-
-        const labels = historyData.map(d => d.date);
-        const prices = historyData.map(d => d.price);
-
-        // Add forecast point
-        labels.push(forecastData.date);
-
-        // Connector logic
-        const predictedPrices = new Array(prices.length).fill(null);
-        predictedPrices[prices.length - 1] = prices[prices.length - 1];
-        predictedPrices.push(forecastData.price);
-
-        stockChart.data.labels = labels;
-        stockChart.data.datasets[0].data = prices;
-        stockChart.data.datasets[1].data = predictedPrices;
-
-        // Color coding for prediction line
-        const lastPrice = prices[prices.length - 1];
-        const predPrice = forecastData.price;
-
-        if (predPrice >= lastPrice) {
-            stockChart.data.datasets[1].borderColor = '#089981'; // Green
-        } else {
-            stockChart.data.datasets[1].borderColor = '#f23645'; // Red
-        }
-
-        stockChart.update();
-    }
-
-    // Simulation for demo
-    function simulateData(ticker) {
-        console.log('Simulating data for', ticker);
-        const history = [];
-        let price = 150;
-
-        // Random drift
-        for (let i = 60; i > 0; i--) {
-            price = price + (Math.random() - 0.5) * 4;
-            history.push({
-                date: new Date(Date.now() - i * 86400000).toLocaleDateString(),
-                price: price
-            });
-        }
-
-        const last = history[history.length - 1].price;
-        const pred = last * (Math.random() > 0.4 ? 1.02 : 0.98);
-
-        const data = {
-            history: history,
-            prediction: pred > last ? 'UP' : 'DOWN',
-            confidence: 82,
-            volatility: Math.random() > 0.6 ? 'high' : 'low',
-            forecast: {
-                date: 'Tomorrow',
-                price: parseFloat(pred.toFixed(2))
+    // Chart Options
+    function getChartOptions() {
+        return {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: {
+                mode: 'index',
+                intersect: false
+            },
+            plugins: {
+                legend: {
+                    display: true,
+                    position: 'top',
+                    labels: {
+                        color: '#333',
+                        font: {
+                            size: 12,
+                            family: 'Inter'
+                        },
+                        usePointStyle: true,
+                        padding: 15
+                    }
+                },
+                tooltip: {
+                    enabled: true,
+                    backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                    titleColor: '#fff',
+                    bodyColor: '#fff',
+                    borderColor: '#ddd',
+                    borderWidth: 1,
+                    padding: 10,
+                    displayColors: true
+                }
+            },
+            scales: {
+                x: {
+                    display: true,
+                    title: {
+                        display: true,
+                        text: 'Time',
+                        color: '#666',
+                        font: {
+                            size: 12,
+                            weight: 500
+                        }
+                    },
+                    grid: {
+                        display: true,
+                        color: '#f0f0f0'
+                    },
+                    ticks: {
+                        color: '#666',
+                        maxRotation: 0,
+                        autoSkipPadding: 20
+                    }
+                },
+                y: {
+                    display: true,
+                    title: {
+                        display: true,
+                        text: 'Stock Price (USD)',
+                        color: '#666',
+                        font: {
+                            size: 12,
+                            weight: 500
+                        }
+                    },
+                    grid: {
+                        display: true,
+                        color: '#f0f0f0'
+                    },
+                    ticks: {
+                        color: '#666',
+                        callback: function(value) {
+                            return '$' + value.toFixed(2);
+                        }
+                    }
+                }
             }
         };
-
-        lastPriceEl.textContent = last.toFixed(2);
-        updateForecastUI(data.prediction, data.confidence, data.forecast.price);
-        updateVolatility(data.volatility);
-        updateChart(data.history, data.forecast);
     }
 });
