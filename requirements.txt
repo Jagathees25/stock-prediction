@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 numpy
 pandas
 matplotlib
@@ -7,13 +6,4 @@ torch
 yfinance
 flask
 flask-cors
-=======
-numpy
-pandas
-matplotlib
-scikit-learn
-torch
-yfinance
-flask
-flask-cors
->>>>>>> 8d7f1a944ae85f9412435f4bd5481e467fadb847
+
